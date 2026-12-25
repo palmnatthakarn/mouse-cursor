@@ -10,7 +10,7 @@ using System.Windows.Media.Imaging;
 namespace TinyCursor {
   sealed class Overlay : NativeWindow {
     readonly Config cfg; readonly Thread thread; volatile bool quit; volatile string order;
-    Pet pet; Look look; Spring fade; bool shown; double cutAt = -9, copyAt = -9, now;
+    Pet pet; Look look; Spring fade; bool shown, noCapture; double cutAt = -9, copyAt = -9, now;
     IntPtr screen, mem, dib, old, bits; int size; RenderTargetBitmap target;
 
     public Overlay(Config cfg) { this.cfg = cfg; thread = new Thread(Run) { IsBackground = true, Name = "pet" }; thread.SetApartmentState(ApartmentState.STA); thread.Start(); }
@@ -37,6 +37,7 @@ namespace TinyCursor {
         now = clock.Elapsed.TotalSeconds; double dt = now - last; last = now;
         POINT q; if (Win.GetCursorPos(out q)) at = q;
         if (now - slow > .15) { // เรื่องที่ไม่ต้องเช็กทุกเฟรม
+          if (Config.CanHideCapture && cfg.HideCapture != noCapture) { noCapture = !noCapture; Win.SetWindowDisplayAffinity(Handle, noCapture ? 0x11u : 0u); } // 0x11 = ไม่ติดในภาพแคปและวิดีโออัดจอ
           slow = now; dpi = Dpi(at); int s; block = cfg.Paused || OverSettings(at) || cfg.HideFull && Win.SHQueryUserNotificationState(out s) == 0 && s >= 2 && s <= 4;
           var ci = new CURSORINFO { Size = System.Runtime.InteropServices.Marshal.SizeOf(typeof(CURSORINFO)) };
           waiting = Win.GetCursorInfo(ref ci) && ci.Cursor != IntPtr.Zero && (ci.Cursor == wait || ci.Cursor == busy) ? waiting + 1 : 0; pet.Load = waiting > 2;

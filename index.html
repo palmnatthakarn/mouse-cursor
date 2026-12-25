@@ -138,6 +138,7 @@ html.app body{grid-template:minmax(0,1fr)/minmax(0,1fr)}html.app main{display:no
     <section role="tabpanel" id="p-app" aria-labelledby="t-use" hidden>
       <label class="switch"><span>เปิดเองเมื่อเปิดเครื่อง</span><input type="checkbox" role="switch" id="autoStart"></label>
       <label class="switch"><span>ซ่อนเมื่อเต็มจอ <small>เวลาดูหนัง เล่นเกม หรือฉายสไลด์</small></span><input type="checkbox" role="switch" id="hideFull"></label>
+      <label class="switch"><span>ไม่ติดในภาพแคป <small id="capNote">รวมถึงตอนอัดหรือแชร์จอ</small></span><input type="checkbox" role="switch" id="hideCapture"></label>
       <label class="switch"><span>พักไว้ก่อน <small>ซ่อนตัวจิ๋วจนกว่าจะปิดสวิตช์นี้</small></span><input type="checkbox" role="switch" id="paused"></label>
       <div class="pair"><button id="manual">คู่มือการใช้งาน</button><button id="quit">ปิดโปรแกรม</button></div>
       <p>รุ่น <span id="version"></span></p>
@@ -205,7 +206,7 @@ const post = (path, body) => fetch(path, { method: 'POST', headers: { 'X-Tiny': 
 function gone() {
   document.title = 'ตัวจิ๋วปิดอยู่'; $('#lost').textContent = 'โปรแกรมปิดอยู่ ปิดหน้าต่างนี้ แล้วเปิดตัวจิ๋วจากเมนู Start เพื่อตั้งค่าใหม่'; $('#lost').hidden = false; pose();
 }
-function save() { sending = sending || setTimeout(() => { sending = 0; post('state', { ...state, look: state.custom || P[state.coat], hideFull: $('#hideFull').checked }); }, 80); }
+function save() { sending = sending || setTimeout(() => { sending = 0; post('state', { ...state, look: state.custom || P[state.coat], hideFull: $('#hideFull').checked, hideCapture: $('#hideCapture').checked }); }, 80); }
 function apply() {
   CatCursor.set(live()); pose();
   if (APP) save(); else try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
@@ -269,10 +270,11 @@ if (APP) {
   document.documentElement.classList.add('app'); document.title = 'ตั้งค่าตัวจิ๋ว'; if (outerWidth > 600) resizeTo(480, Math.min(920, screen.availHeight));
   $('#t-use').textContent = 'โปรแกรม'; $('#t-use').setAttribute('aria-controls', 'p-app'); $('#version').textContent = APP.version;
   $('[data-act=load] span').textContent = 'ตอนเมาส์หมุนรอ';
-  for (const k of ['autoStart', 'hideFull', 'paused']) $('#' + k).checked = APP[k];
+  for (const k of ['autoStart', 'hideFull', 'hideCapture', 'paused']) $('#' + k).checked = APP[k];
   $('#autoStart').onchange = e => post('cmd', { name: 'autoStart', on: e.target.checked });
   $('#paused').onchange = e => post('cmd', { name: 'pause', on: e.target.checked });
-  $('#hideFull').onchange = save;
+  $('#hideFull').onchange = $('#hideCapture').onchange = save;
+  if (!APP.canHideCapture) { $('#hideCapture').disabled = true; $('#capNote').textContent = 'ต้องใช้ Windows 10 รุ่น 2004 ขึ้นไป'; }
   $('#manual').onclick = () => post('cmd', { name: 'manual' });
   $('#quit').onclick = () => post('cmd', { name: 'quit' }).then(gone);
   setInterval(() => fetch('ping').catch(gone), 3000);

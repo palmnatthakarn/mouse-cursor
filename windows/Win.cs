@@ -13,6 +13,7 @@ namespace TinyCursor {
 
   static class Win {
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+    [DllImport("user32.dll")] public static extern bool SetWindowDisplayAffinity(IntPtr h, uint mode);
     [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int k);
     [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);

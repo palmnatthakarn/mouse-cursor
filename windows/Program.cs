@@ -13,12 +13,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("ตัวจิ๋วตามเมาส์")]
 [assembly: AssemblyProduct("ตัวจิ๋วตามเมาส์")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace TinyCursor {
   static class Program {
-    public const string Name = "ตัวจิ๋วตามเมาส์", SettingsTitle = "ตั้งค่าตัวจิ๋ว", Version = "1.0.0", LOCK = "Local\\TinyCursor";
+    public const string Name = "ตัวจิ๋วตามเมาส์", SettingsTitle = "ตั้งค่าตัวจิ๋ว", Version = "1.1.0", LOCK = "Local\\TinyCursor";
     public static readonly string Exe = Assembly.GetExecutingAssembly().Location;
     public static byte[] Resource(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) { if (s == null) return null; var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); } }
     public static void Log(Exception e) { try { Directory.CreateDirectory(Config.Dir); var f = Path.Combine(Config.Dir, "error.log"); if (File.Exists(f) && new FileInfo(f).Length > 200000) File.Delete(f); File.AppendAllText(f, DateTime.Now + " " + e + "\r\n"); } catch { } }

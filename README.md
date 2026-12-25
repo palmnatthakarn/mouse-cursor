@@ -6,7 +6,7 @@
 
 ## ติดตั้งใน Windows 10 และ 11
 
-1. ดาวน์โหลด [TinyCursor-1.0.0.zip](https://github.com/palmnatthakarn/mouse-cursor/raw/main/download/TinyCursor-1.0.0.zip)
+1. ดาวน์โหลด [TinyCursor-1.1.0.zip](https://github.com/palmnatthakarn/mouse-cursor/raw/main/download/TinyCursor-1.1.0.zip)
 2. คลิกขวาที่ไฟล์ zip เลือก **แยกทั้งหมด** (Extract All)
 3. ดับเบิลคลิก `TinyCursor-Setup.exe` กด **ติดตั้ง** แล้วกด **เปิดเลย**
 
@@ -19,7 +19,7 @@
 ตรวจว่าไฟล์ zip ไม่ถูกแก้ไขได้ด้วยค่า SHA-256:
 
 ```text
-9a52942aa5b8157c260abcd05a730cef141a12b06b33b5392d15b8523b0e50d5
+1b75843949c62dd623d618039fe52295e7d4565d09ca8463f1d6c39c572c4f5e
 ```
 
 ## ใช้งาน
@@ -39,6 +39,8 @@
 | ลากไฟล์ | คาบกระดาษวิ่งตาม |
 
 <img src="windows/manual/tab-who.png" width="240" alt="แท็บเลือกตัว"> <img src="windows/manual/tab-dress.png" width="240" alt="แท็บแต่งตัว">
+
+ตัวจิ๋วไม่ติดในภาพแคปหน้าจอ รวมถึงตอนอัดหรือแชร์จอ ถ้าอยากให้ติดไปด้วย ปิด **ไม่ติดในภาพแคป** ในแท็บโปรแกรม (ใช้ได้ตั้งแต่ Windows 10 รุ่น 2004)
 
 ถอนออกได้ที่ การตั้งค่า Windows > แอป > แอปที่ติดตั้ง > ตัวจิ๋วตามเมาส์
 

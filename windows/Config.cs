@@ -17,14 +17,17 @@ namespace TinyCursor {
     Dictionary<string, object> state = new Dictionary<string, object>();
     public volatile Look Look = new Look(null);
     double scale = 1, volume = .5; public double Scale { get { return Volatile.Read(ref scale); } } public double Volume { get { return Volatile.Read(ref volume); } }
-    public volatile bool HideFull = true, Paused;
+    public volatile bool HideFull = true, HideCapture = true, Paused;
+    // Windows 10 รุ่น 2004 ขึ้นไป รุ่นเก่ากว่านั้นจะเห็นเป็นกรอบดำแทน จึงไม่ใช้
+    public static readonly bool CanHideCapture = Build() >= 19041;
+    static int Build() { int n; return int.TryParse(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber", "") as string, out n) ? n : 0; }
 
     public Config() { try { if (File.Exists(FileName)) Apply(File.ReadAllText(FileName, Encoding.UTF8)); } catch (Exception e) { Program.Log(e); } }
     static double Num(Dictionary<string, object> o, string k, double d, double a, double b) { object v; try { return o.TryGetValue(k, out v) && v != null ? Math.Max(a, Math.Min(b, Convert.ToDouble(v))) : d; } catch { return d; } }
     void Apply(string json) {
       var o = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json); if (o == null) return; object v;
       Look = new Look(o.TryGetValue("look", out v) ? v as Dictionary<string, object> : null);
-      Volatile.Write(ref scale, Num(o, "scale", 1, .7, 2)); Volatile.Write(ref volume, Num(o, "volume", .5, 0, 1)); if (o.TryGetValue("hideFull", out v) && v is bool) HideFull = (bool)v;
+      Volatile.Write(ref scale, Num(o, "scale", 1, .7, 2)); Volatile.Write(ref volume, Num(o, "volume", .5, 0, 1)); if (o.TryGetValue("hideFull", out v) && v is bool) HideFull = (bool)v; if (o.TryGetValue("hideCapture", out v) && v is bool) HideCapture = (bool)v;
       state = o;
     }
     public void Save(string json) { lock (this) { Apply(json); Directory.CreateDirectory(Dir); File.WriteAllText(FileName, json, new UTF8Encoding(false)); } }
@@ -35,7 +38,7 @@ namespace TinyCursor {
       set { using (var k = Registry.CurrentUser.CreateSubKey(RUN)) if (value) k.SetValue("TinyCursor", "\"" + Program.Exe + "\" --run"); else k.DeleteValue("TinyCursor", false); }
     }
     public string Boot() {
-      lock (this) return "<script>window.TINY_APP=" + new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "state", state }, { "autoStart", AutoStart }, { "hideFull", HideFull }, { "paused", Paused }, { "version", Program.Version } }).Replace("<", "\\u003c") + "</script>";
+      lock (this) return "<script>window.TINY_APP=" + new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "state", state }, { "autoStart", AutoStart }, { "hideFull", HideFull }, { "hideCapture", HideCapture && CanHideCapture }, { "canHideCapture", CanHideCapture }, { "paused", Paused }, { "version", Program.Version } }).Replace("<", "\\u003c") + "</script>";
     }
   }
 

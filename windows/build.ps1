@@ -12,7 +12,7 @@ $pdf = Get-ChildItem $root -Filter '*.pdf' | Select-Object -First 1; if ($pdf) {
 Get-Item "$root\TinyCursor-Setup.exe" | Select-Object Name, Length
 # ไฟล์แจก: ตัวติดตั้งกับคู่มือ
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-$out = "$root\download"; New-Item -ItemType Directory -Force $out | Out-Null; $zip = "$out\TinyCursor-1.0.0.zip"; if (Test-Path $zip) { Remove-Item $zip }
+$out = "$root\download"; New-Item -ItemType Directory -Force $out | Out-Null; $zip = "$out\TinyCursor-1.1.0.zip"; if (Test-Path $zip) { Remove-Item $zip }
 $z = [IO.Compression.ZipFile]::Open($zip, 'Create', [Text.Encoding]::UTF8)
 try { foreach ($f in @("$root\TinyCursor-Setup.exe") + @($pdf | ForEach-Object FullName)) { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $f, (Split-Path $f -Leaf)) } } finally { $z.Dispose() }
 Get-FileHash $zip | Select-Object Hash, Path | Format-List
