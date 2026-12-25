@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตัวจิ๋วตามเมาส์</title>
+<style>
+:root{--floor:#cfdcd3;--sheet:#f3b9c8;--deep:#e79db1;--ink:#3a2140;--soft:#6d4a68;--card:#fff;--line:#d9c3cf;--red:#b3264a}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:372px 1fr;background:var(--floor);color:var(--ink);font:16px/1.5 "Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:var(--card);border-radius:10px;padding:5px 12px;min-height:38px}
+button:disabled{opacity:.45}
+:is(button,input,textarea,[tabindex]):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* แผงตั้งค่า: แผ่นสติกเกอร์ ตัวที่เลือกถูกลอกไปอยู่กับเมาส์ */
+aside{display:flex;flex-direction:column;min-height:0;background:var(--sheet)}
+html.cat-cursor-on aside,html.cat-cursor-on aside *{cursor:default!important}
+html.cat-cursor-on aside :is(button:enabled,input,label){cursor:pointer!important}
+html.cat-cursor-on aside textarea{cursor:text!important}
+.model{flex:none;display:grid;grid-template-columns:172px 1fr;align-items:end;height:186px;padding:0 18px 18px 8px}
+#spot{align-self:stretch}
+.model h1{font-size:27px;line-height:1.25;margin:0 0 10px;overflow-wrap:anywhere}
+.model button{display:block;width:100%;max-width:220px;margin-top:6px}
+[role=tablist]{flex:none;display:flex;gap:2px;padding:0 12px}
+[role=tab]{flex:1;padding:7px 2px;background:none;border-radius:12px 12px 0 0;font-weight:700;white-space:nowrap}
+[role=tab]:hover{background:var(--deep)}
+[role=tab][aria-selected=true]{background:var(--ink);color:#fff}
+.panels{flex:1;min-height:0;overflow:auto;border-top:4px solid var(--ink);padding:16px 16px 26px;scrollbar-color:var(--deep) transparent}
+.panels h2{font-size:18px;line-height:1.3;margin:24px 0 8px}
+.panels h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:4px}
+.grid button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 6px;background:none;font-size:14px;line-height:1.3;border-radius:14px}
+.grid canvas{display:block;width:76px}
+.grid button:hover{background:#ffffff59}
+.grid [aria-pressed=true],.grid [aria-pressed=true]:hover{background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink);font-weight:700}
+#coats [aria-pressed=true]{background:none;box-shadow:none}
+#coats [aria-pressed=true] canvas{filter:brightness(0);opacity:.2}
+#coats [aria-pressed=true] span{background:var(--ink);color:#fff;border-radius:7px;padding:0 7px}
+.parts{max-width:460px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.parts button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 5px;font-size:14px;line-height:1.3;background:none}
+.parts button:hover{background:#ffffff59}
+.parts i{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #3a214038}
+.parts [aria-pressed=true],.parts [aria-pressed=true]:hover{background:#fff}
+.parts [aria-pressed=true] i{box-shadow:0 0 0 2.5px var(--ink)}
+.tones{max-width:460px;display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:8px;padding:12px;background:#fff;border-radius:14px}
+.tones :is(button,label){position:relative;width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px #3a214033}
+.tones [aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--ink)}
+.tones label{background:conic-gradient(#ef5b62,#ffe27a,#8fd48a,#8fcdf0,#8d7be0,#ef5b62)}
+.tones label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.tones input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.slide{display:grid;grid-template-columns:1fr auto;font-size:18px;font-weight:700;margin-top:24px}
+.slide output{font-size:16px;font-weight:400}
+.slide input{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--ink)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{text-align:left;line-height:1.35;padding:9px 12px;font-weight:700}
+.acts button:hover{background:#fff0f4}
+.acts span{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.acts [aria-pressed=true],.acts [aria-pressed=true]:hover{background:var(--ink);color:#fff}
+.acts [aria-pressed=true] span{color:#ecd5e2}
+.panels p{margin:0 0 12px}
+#code{display:block;width:100%;height:190px;padding:12px;border:0;border-radius:12px;background:#fff;color:inherit;font:14px/1.5 Consolas,monospace;resize:vertical}
+#copy{width:100%;margin:10px 0;min-height:46px;background:var(--ink);color:#fff;font-weight:700}
+[hidden]{display:none!important}
+main{position:relative;overflow:hidden;touch-action:none;user-select:none}
+main.incoming{box-shadow:inset 0 0 0 5px var(--red)}
+.file{position:absolute;left:0;top:0;width:92px;min-height:104px;padding:7px 4px;background:none;border-radius:10px;touch-action:none;text-align:center;z-index:1}
+.file:hover{background:#ffffff59}
+.file[aria-pressed=true],.file[aria-pressed=true]:hover{background:#ffffff8c;box-shadow:inset 0 0 0 1.5px #fff}
+.page{display:grid;place-items:end center;width:48px;height:58px;margin:0 auto 5px;padding-bottom:6px;background:#fffdf9 center/cover;border-radius:6px 15px 6px 6px;font:700 12px/1 system-ui;color:#746b7c;box-shadow:0 0 0 1.5px #b9b2a6,0 3px 6px #2b273333}
+.page.pic{width:62px;border-radius:6px}
+.file b{display:block;font-size:14px;font-weight:400;line-height:1.3;overflow-wrap:anywhere;border-radius:5px;padding:0 3px;max-height:2.7em;overflow:hidden}
+.file[aria-pressed=true] b{background:var(--ink);color:#fff}
+.file input{width:100%;font:inherit;border:0;padding:1px 2px}
+.file.cut{opacity:.45}
+.hauling .file[aria-pressed=true]{opacity:.6;z-index:3}
+#bin{position:absolute;right:20px;bottom:18px;width:78px;text-align:center;font-size:14px;border-radius:12px;padding:8px 4px}
+#bin svg{display:block;margin:0 auto 2px}#bin.open{background:#fff;box-shadow:0 0 0 3px var(--red)}
+#bin.open .lid{transform:rotate(-22deg) translate(-3px,-3px);transform-origin:12px 14px}
+#bar{position:absolute;left:18px;bottom:18px;right:120px;display:flex;align-items:center;gap:10px;min-height:36px;pointer-events:none}#bar button{pointer-events:auto;background:var(--card)}
+#menu{position:absolute;z-index:6;width:212px;padding:6px;background:var(--card);border-radius:12px;box-shadow:0 8px 28px #2b273340,0 0 0 1px #2b27331f}
+#menu button{display:flex;justify-content:space-between;width:100%;background:none;text-align:left}#menu button:hover:enabled{background:#f8dbe3}#menu span{color:#69636f;font-size:13px}#menu button:disabled{opacity:.42}
+#viewer{position:absolute;z-index:5;left:50%;top:50%;translate:-50% -50%;width:min(440px,92%);background:var(--card);border-radius:14px;padding:14px;box-shadow:0 14px 44px #2b27334d}
+#viewer header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;overflow-wrap:anywhere}
+#vtext{display:block;width:100%;height:220px;border:1.5px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:#fff;color:inherit;resize:none}#vimg{display:block;max-width:100%;max-height:50dvh;margin:auto;border-radius:8px}
+#yarn{position:absolute;left:0;top:0;width:64px;height:64px;touch-action:none}
+#yarn svg{display:block;filter:drop-shadow(3px 5px 3px #2b273340)}
+@media(max-width:699px){body{grid-template:minmax(0,38dvh) minmax(0,1fr)/1fr}aside{order:2}.model{height:136px;padding-bottom:12px}.model h1{font-size:22px;margin-bottom:2px}.grid canvas{width:min(76px,100%)}}
+@media(max-width:699px) and (max-height:600px){body{grid-template-rows:30dvh 1fr}}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px;padding:12px 14px;background:#fff;border-radius:12px;font-weight:700}
+.switch small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.switch input{flex:none;appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:#b99fb0;transition:background .15s}
+.switch input::before{content:"";display:block;width:20px;height:20px;margin:3px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:var(--ink)}.switch input:checked::before{transform:translateX(20px)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+#lost{margin:0;padding:10px 16px;background:var(--ink);color:#fff}
+/* เปิดจากโปรแกรม Windows: มีแค่แผงตั้งค่า */
+html.app body{grid-template:minmax(0,1fr)/minmax(0,1fr)}html.app main{display:none}html.app .model{height:186px;padding-bottom:18px}html.app .model h1{font-size:27px;margin-bottom:10px}html.app .panels>section{max-width:640px;margin:auto}
+@media(prefers-reduced-motion:reduce){.switch input,.switch input::before{transition:none}}
+</style>
+</head>
+<body>
+<aside aria-label="ตั้งค่า">
+  <div class="model">
+    <div id="spot"></div>
+    <div><h1 id="name"></h1><button id="random">สุ่มให้หน่อย</button><button id="reset">คืนค่าเดิม</button></div>
+  </div>
+  <p id="lost" role="alert" hidden></p>
+  <div role="tablist" aria-label="หมวดตั้งค่า">
+    <button role="tab" id="t-who" aria-controls="p-who">เลือกตัว</button>
+    <button role="tab" id="t-dress" aria-controls="p-dress">แต่งตัว</button>
+    <button role="tab" id="t-act" aria-controls="p-act">ท่าทาง</button>
+    <button role="tab" id="t-use" aria-controls="p-use">เอาไปใช้</button>
+  </div>
+  <div class="panels">
+    <section role="tabpanel" id="p-who" aria-labelledby="t-who"><div class="grid" id="coats"></div></section>
+    <section role="tabpanel" id="p-dress" aria-labelledby="t-dress" hidden>
+      <h2>สี</h2>
+      <div class="parts" id="parts"></div>
+      <div class="tones" id="tones"></div>
+      <h2>ลาย</h2><div class="grid" data-pick="pattern"></div>
+      <h2>ทรงหู</h2><div class="grid" data-pick="ears"></div>
+      <h2>เครื่องประดับ</h2><div class="grid" data-pick="hat"></div>
+      <label class="slide">ขนาดตัว <output id="scaleOut"></output><input id="scale" type="range" min=".7" max="2" step=".1"></label>
+    </section>
+    <section role="tabpanel" id="p-act" aria-labelledby="t-act" hidden>
+      <div class="acts">
+        <button data-act="left">ตบซ้าย <span>คลิกซ้าย</span></button>
+        <button data-act="right">ตบขวา <span>คลิกขวา</span></button>
+        <button data-act="both">ยกสองข้าง <span>คลิกกลาง</span></button>
+        <button data-act="roll">ม้วนตัว <span>เลื่อนล้อเมาส์</span></button>
+        <button data-act="purr">มีความสุข <span>เขย่าเบาๆ</span></button>
+        <button data-act="dizzy">มึนล้ม <span>เขย่าแรงๆ</span></button>
+        <button data-act="sleep">หลับ <span>วางเมาส์นิ่ง 8 วิ</span></button>
+        <button data-act="meow">ส่งเสียง <span>กดปุ่มนี้เท่านั้น</span></button>
+        <button data-act="load" aria-pressed="false">รอโหลด <span>กดเพื่อเปิดหรือปิด</span></button>
+      </div>
+      <label class="slide">ระดับเสียง <output id="volOut"></output><input id="vol" type="range" min="0" max="1" step=".05"></label>
+    </section>
+    <section role="tabpanel" id="p-app" aria-labelledby="t-use" hidden>
+      <label class="switch"><span>เปิดเองเมื่อเปิดเครื่อง</span><input type="checkbox" role="switch" id="autoStart"></label>
+      <label class="switch"><span>ซ่อนเมื่อเต็มจอ <small>เวลาดูหนัง เล่นเกม หรือฉายสไลด์</small></span><input type="checkbox" role="switch" id="hideFull"></label>
+      <label class="switch"><span>พักไว้ก่อน <small>ซ่อนตัวจิ๋วจนกว่าจะปิดสวิตช์นี้</small></span><input type="checkbox" role="switch" id="paused"></label>
+      <div class="pair"><button id="manual">คู่มือการใช้งาน</button><button id="quit">ปิดโปรแกรม</button></div>
+      <p>รุ่น <span id="version"></span></p>
+    </section>
+    <section role="tabpanel" id="p-use" aria-labelledby="t-use" hidden>
+      <p>วางไฟล์ cat-cursor.js ไว้ข้างหน้าเว็บของคุณ แล้ววางโค้ดนี้ก่อน &lt;/body&gt;</p>
+      <textarea id="code" readonly aria-label="โค้ดสำหรับวางในเว็บ"></textarea>
+      <button id="copy">คัดลอกโค้ด</button>
+      <p id="done" role="status"></p>
+    </section>
+  </div>
+</aside>
+<main id="stage" aria-label="สนามเล่น">
+  <div id="yarn" title="ลากไหมพรม"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="27" fill="#d8433b" stroke="#fffdf8" stroke-width="4"/><g fill="none" stroke="#96241f" stroke-width="2.4" stroke-linecap="round"><path d="M12 26Q30 12 50 22M9 35Q30 20 55 32M12 44Q30 30 53 42"/><path d="M24 54Q22 40 34 34M34 57Q32 46 44 38"/></g></svg></div>
+  <div id="bin"><svg width="42" height="46" viewBox="0 0 42 46" aria-hidden="true"><path d="M8 15h26l-2.5 26a3 3 0 0 1-3 2.700h-15a3 3 0 0 1-3-2.700Z" fill="#fffdf9" stroke="#746b7c" stroke-width="2.200"/><path d="M17 21l.8 16M25 21l-.8 16" stroke="#746b7c" stroke-width="2.200" stroke-linecap="round"/><path class="lid" d="M5 13h32M16 12V7h10v5" fill="none" stroke="#746b7c" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>ถังขยะ</div>
+  <div id="bar"><span id="say" role="status">ลากไฟล์ คลิกขวา หรือลากไฟล์จากเครื่องมาวางได้</span><button id="undo" hidden>เลิกทำ</button></div>
+  <div id="menu" hidden></div>
+  <section id="viewer" role="dialog" aria-labelledby="vname" hidden><header><strong id="vname"></strong><button id="vclose">ปิด</button></header><textarea id="vtext" aria-label="เนื้อหาไฟล์"></textarea><img id="vimg" alt="" hidden></section>
+</main>
+<script src="cat-cursor.js" data-manual></script>
+<script>
+const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
+const APP = window.TINY_APP || null; // มีค่าเมื่อเปิดจากโปรแกรม Windows
+const P = CatCursor.presets, KEY = 'tiny-cursor';
+const KIND = { cat: 'แมว', dog: 'หมา', rabbit: 'กระต่าย', bird: 'นก' };
+const EARS = { pointy: 'หูตั้ง', floppy: 'หูพับ', round: 'หูกลม', long: 'หูยาว', lop: 'หูตกยาว', tuft: 'จุกบนหัว', none: 'ไม่มีหู' };
+const PATTERN = { plain: 'สีเดียว', patch: 'แต้มสองสี', stripe: 'ลายทาง', spot: 'ลายจุด', mask: 'หน้าเข้ม', cheek: 'แก้มขาว', saddle: 'หลังอาน' };
+const HAT = { none: 'ไม่ใส่', bow: 'โบว์', flower: 'ดอกไม้', crown: 'มงกุฎ' };
+const DEFAULT_EARS = { cat: 'pointy', dog: 'floppy', rabbit: 'long', bird: 'tuft' };
+const COLORS = { fur: 'ตัว', mark: 'ลาย', mark2: 'ลาย 2', ear: 'หู', paw: 'เท้า คาง', eye: 'ตา', collar: 'ปลอกคอ', blush: 'แก้ม' };
+const TONES = ['#fffaf1', '#ffe27a', '#ffcf94', '#f0a055', '#bb7850', '#76564b', '#3b3644', '#a9b7c6', '#8fcdf0', '#4b8fd6', '#3fb09f', '#8fd48a', '#8d7be0', '#f5b3c4', '#ef5b62'];
+
+// ค่าครบทุกช่องจากตัวสำเร็จรูป เพื่อให้แผงแต่งแสดงสีตรงกับที่เห็น
+function full(p) {
+  const c = { ...p }; delete c.name;
+  c.pattern ??= 'plain'; c.ears ??= DEFAULT_EARS[c.kind]; c.hat ??= 'none'; c.blush ??= '#ff9fa8';
+  c.mark ??= '#f7ab62'; c.mark2 ??= c.mark; c.paw ??= c.pattern === 'mask' ? c.mark : c.fur;
+  return c;
+}
+// ลายที่ใช้สองสีต้องมีสองสีที่ต่างกันจริง และให้หูตามสีแต้ม
+function twoTone(c) {
+  if (!['patch', 'saddle'].includes(c.pattern)) return c;
+  const dark = parseInt(c.mark.slice(1, 3), 16) < 110;
+  if (c.mark === c.fur) c.mark = '#f7ab62';
+  if (c.mark2 === c.mark || c.mark2 === c.fur) c.mark2 = dark ? '#f7ab62' : '#5b4d58';
+  if (c.pattern === 'patch') delete c.ear;
+  return c;
+}
+let state = { coat: 'samsi', custom: null, mine: null, scale: 1, volume: .5 };
+try {
+  const v = APP ? APP.state : JSON.parse(localStorage.getItem(KEY)), ok = o => o && KIND[o.kind] ? o : null;
+  const old = v && ok(v.custom);
+  if (old && old.pattern === 'patch' && old.mark && old.mark === old.mark2) twoTone(old);
+  if (v && P[v.coat]) state = { coat: v.coat, custom: old, mine: old || ok(v.mine), scale: Math.min(2, Math.max(.7, +v.scale || 1)), volume: v.volume >= 0 && v.volume <= 1 ? +v.volume : .5 };
+} catch {}
+const look = () => state.custom || full(P[state.coat]);
+const live = () => ({ coat: state.coat, custom: state.custom, scale: state.scale, volume: state.volume });
+CatCursor.start({ ...live(), sound: true, force: true, hideNative: !APP });
+
+let queued = 0, posing = true, sending = 0;
+// ส่งค่าไปให้โปรแกรม ไม่เกินทุก 80 มิลลิวินาที
+const post = (path, body) => fetch(path, { method: 'POST', headers: { 'X-Tiny': '1' }, body: JSON.stringify(body) }).then(r => { if (!r.ok) throw r; $('#lost').hidden = true; })
+  .catch(gone);
+// โปรแกรมปิดไปแล้ว: เปลี่ยนชื่อหน้าต่างด้วย เปิดตั้งค่าครั้งหน้าจะได้หน้าต่างใหม่
+function gone() {
+  document.title = 'ตัวจิ๋วปิดอยู่'; $('#lost').textContent = 'โปรแกรมปิดอยู่ ปิดหน้าต่างนี้ แล้วเปิดตัวจิ๋วจากเมนู Start เพื่อตั้งค่าใหม่'; $('#lost').hidden = false; pose();
+}
+function save() { sending = sending || setTimeout(() => { sending = 0; post('state', { ...state, look: state.custom || P[state.coat], hideFull: $('#hideFull').checked }); }, 80); }
+function apply() {
+  CatCursor.set(live()); pose();
+  if (APP) save(); else try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  $('#done').textContent = '';
+  queued = queued || requestAnimationFrame(() => { queued = 0; render(); }); // ลากเลือกสีรัวๆ วาดใหม่ครั้งเดียวต่อเฟรม
+}
+const edit = o => { state.custom = { ...look(), ...o }; if ('pattern' in o && !o.ear) delete state.custom.ear; state.mine = state.custom; apply(); };
+
+/* ปุ่มทุกปุ่มสร้างครั้งเดียว แล้ว render() แค่ปรับสถานะ โฟกัสจึงไม่หลุด */
+function sticker(label, fn) {
+  const b = document.createElement('button'), cv = document.createElement('canvas'), t = document.createElement('span'), px = Math.min(2, Math.max(1.5, devicePixelRatio || 1));
+  cv.width = 76 * px; cv.height = 99.5 * px; t.textContent = label; b.append(cv, t); b.onclick = fn;
+  b.show = (cfg, on) => { CatCursor.portrait(cv, cfg); b.setAttribute('aria-pressed', on); };
+  return b;
+}
+const coats = Object.keys(P).map(id => {
+  const b = sticker(P[id].name, () => { state.coat = id; state.custom = null; apply(); CatCursor.play('both'); });
+  b.id = 'coat-' + id; b.show(P[id], false); $('#coats').append(b); return [id, b];
+});
+const mine = sticker('ที่แต่งเอง', () => { state.custom = state.mine; apply(); CatCursor.play('both'); }); $('#coats').append(mine);
+const icon = document.createElement('canvas'), iconLink = document.createElement('link'); icon.width = icon.height = 64; iconLink.rel = 'icon';
+icon.getContext('2d').drawImage(CatCursor.portrait(Object.assign(document.createElement('canvas'), { width: 72, height: 95 }), P.samsi), -4, -23); iconLink.href = icon.toDataURL(); document.head.append(iconLink);
+const options = [];
+for (const [key, list] of [['pattern', PATTERN], ['ears', EARS], ['hat', HAT]]) for (const v in list) {
+  const b = sticker(list[v], () => edit(key === 'pattern' ? twoTone({ ...look(), pattern: v }) : { [key]: v }));
+  $(`[data-pick=${key}]`).append(b); options.push([key, v, b]);
+}
+let part = 'fur';
+const tint = v => edit({ [part]: v, ...(part === 'eye' ? { eye2: undefined } : {}) });
+const parts = Object.keys(COLORS).map(k => {
+  const b = document.createElement('button'); b.append(document.createElement('i'), document.createElement('span'));
+  b.onclick = () => { part = k; render(); }; $('#parts').append(b); return [k, b];
+});
+const tones = TONES.map(v => {
+  const b = document.createElement('button'); b.style.background = v; b.setAttribute('aria-label', 'สี ' + v); b.onclick = () => tint(v); $('#tones').append(b); return [v, b];
+});
+const own = document.createElement('input'), ownBox = document.createElement('label');
+own.type = 'color'; own.setAttribute('aria-label', 'เลือกสีเอง'); ownBox.title = 'เลือกสีเอง'; own.oninput = () => tint(own.value); ownBox.append(own); $('#tones').append(ownBox);
+
+function render() {
+  const c = look(), names = { ...COLORS };
+  if (c.kind === 'bird') { names.ear = 'ปีก'; names.paw = 'ปาก เท้า'; }
+  $('#name').textContent = state.custom ? KIND[c.kind] + 'ที่แต่งเอง' : P[state.coat].name;
+  $('#reset').disabled = !state.custom && state.scale === 1;
+  for (const [id, b] of coats) b.setAttribute('aria-pressed', !state.custom && state.coat === id);
+  mine.hidden = !state.mine; if (state.mine) mine.show(state.mine, !!state.custom);
+  if (!$('#p-dress').hidden) for (const [key, v, b] of options) b.show(key === 'pattern' ? twoTone({ ...c, pattern: v }) : { ...c, [key]: v }, c[key] === v);
+  const color = k => c[k] || (c.pattern === 'patch' || c.pattern === 'mask' ? c.mark : c.fur);
+  const off = k => k === 'mark' && c.pattern === 'plain' || k === 'mark2' && !['patch', 'saddle'].includes(c.pattern) || k === 'ear' && c.ears === 'none' && c.kind !== 'bird';
+  if (off(part)) part = 'fur';
+  for (const [k, b] of parts) { b.hidden = off(k); b.firstChild.style.background = color(k); b.lastChild.textContent = names[k]; b.setAttribute('aria-pressed', k === part); }
+  const now = color(part).toLowerCase();
+  for (const [v, b] of tones) b.setAttribute('aria-pressed', v === now);
+  own.value = now; ownBox.setAttribute('aria-pressed', !TONES.includes(now));
+  $('#scale').value = state.scale; $('#scaleOut').textContent = Math.round(state.scale * 100) + '%';
+  $('#vol').value = state.volume; $('#volOut').textContent = state.volume ? Math.round(state.volume * 100) + '%' : 'ปิดเสียง';
+  $('#code').value = snippet();
+}
+
+if (APP) {
+  document.documentElement.classList.add('app'); document.title = 'ตั้งค่าตัวจิ๋ว'; if (outerWidth > 600) resizeTo(480, Math.min(920, screen.availHeight));
+  $('#t-use').textContent = 'โปรแกรม'; $('#t-use').setAttribute('aria-controls', 'p-app'); $('#version').textContent = APP.version;
+  $('[data-act=load] span').textContent = 'ตอนเมาส์หมุนรอ';
+  for (const k of ['autoStart', 'hideFull', 'paused']) $('#' + k).checked = APP[k];
+  $('#autoStart').onchange = e => post('cmd', { name: 'autoStart', on: e.target.checked });
+  $('#paused').onchange = e => post('cmd', { name: 'pause', on: e.target.checked });
+  $('#hideFull').onchange = save;
+  $('#manual').onclick = () => post('cmd', { name: 'manual' });
+  $('#quit').onclick = () => post('cmd', { name: 'quit' }).then(gone);
+  setInterval(() => fetch('ping').catch(gone), 3000);
+}
+
+/* แท็บ */
+const tabs = [...all('[role=tab]')];
+function openTab(t) {
+  for (const o of tabs) { const on = o === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; $('#' + o.getAttribute('aria-controls')).hidden = !on; }
+  $('.panels').scrollTop = 0; render();
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => openTab(t);
+  t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); openTab(n); } };
+});
+openTab(tabs[0]);
+
+/* ระหว่างใช้แผง ตัวสัตว์ไปยืนเป็นแบบที่หัวแผง ไม่บังปุ่ม พอเมาส์ออกไปที่สนามก็วิ่งตามต่อ */
+function pose(on = posing) {
+  posing = on = on || !!APP; const r = $('#spot').getBoundingClientRect();
+  on ? CatCursor.perch(r.left + r.width / 2, r.bottom - 8, (r.height > 140 ? .95 + .4 * state.scale : .7 + .25 * state.scale) / state.scale) : CatCursor.perch(null);
+}
+$('aside').addEventListener('pointerenter', () => pose(true));
+$('aside').addEventListener('focusin', () => pose(true));
+$('#stage').addEventListener('pointerenter', () => pose(false));
+addEventListener('resize', () => pose());
+pose();
+
+$('#scale').oninput = e => { state.scale = +e.target.value; apply(); };
+$('#reset').onclick = () => { state.custom = null; state.scale = 1; apply(); };
+$('#random').onclick = () => {
+  const pick = a => a[Math.floor(Math.random() * a.length)], hue = Math.random() * 360;
+  const hsl = (h, s, l) => { const f = n => { const k = (n + (h % 360) / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+  const kind = look().kind, fur = hsl(hue, .65, .84), mark = hsl(hue + pick([0, 25, 330]), .6, .64);
+  state.custom = { kind, fur, mark, mark2: hsl(hue + 180, .3, .45), ear: mark, paw: kind === 'bird' ? '#ff9d4a' : hsl(hue, .6, .94), eye: hsl(hue + pick([120, 180, 240]), .65, .55),
+    collar: hsl(hue + 150, .65, .58), blush: '#ff9fa8', pattern: pick(CatCursor.patterns), ears: pick([DEFAULT_EARS[kind], DEFAULT_EARS[kind], ...CatCursor.ears]), hat: pick(CatCursor.hats) };
+  state.mine = state.custom; apply(); CatCursor.play('both');
+};
+function snippet() {
+  const look = state.custom ? `data-custom='${JSON.stringify(state.custom)}'` : `data-coat="${state.coat}"`;
+  return `<script src="cat-cursor.js" ${look} data-scale="${state.scale}"></` + 'script>';
+}
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#code').value); $('#done').textContent = 'คัดลอกโค้ดแล้ว'; }
+  catch { $('#code').select(); $('#done').textContent = 'เบราว์เซอร์ไม่ให้คัดลอกอัตโนมัติ กด Ctrl+C ได้เลย เลือกโค้ดไว้ให้แล้ว'; }
+};
+
+let loading = false;
+all('[data-act]').forEach(b => b.onclick = () => {
+  const a = b.dataset.act;
+  if (a === 'load') { loading = !loading; b.setAttribute('aria-pressed', loading); CatCursor.loading(loading); }
+  else CatCursor.play(a);
+});
+$('#vol').oninput = e => { state.volume = +e.target.value; apply(); };
+$('#vol').onchange = () => CatCursor.play('meow');
+
+const stage = $('#stage'), yarn = $('#yarn'), ball = yarn.firstElementChild;
+stage.onmousedown = e => { if (e.button === 1) e.preventDefault(); };
+/* ---------- ไฟล์บนสนาม: ลาก ก๊อปปี้ ตัด วาง ลบ เลิกทำ และรับไฟล์จริงจากเครื่อง ---------- */
+const FW = 92, FH = 104;
+let files = [], picked = new Set(), clip = null, undo = [], nextId = 1, at = { x: 60, y: 60 };
+const menu = $('#menu'), viewer = $('#viewer'), bin = $('#bin');
+const snap = () => { undo.push(files.map(f => ({ ...f }))); if (undo.length > 30) undo.shift(); };
+const extOf = n => (n.match(/\.([^.]{1,5})$/) || [, ''])[1].toUpperCase();
+const note = (t, canUndo) => { $('#say').textContent = t; $('#undo').hidden = !canUndo; };
+const limit = f => { f.x = Math.max(4, Math.min(stage.clientWidth - FW - 4, f.x)); f.y = Math.max(4, Math.min(stage.clientHeight - FH - 4, f.y)); return f; };
+function freeName(name) {
+  if (!files.some(f => f.name === name)) return name;
+  const m = name.match(/^(.*?)(?: (\d+))?(\.[^.]+)?$/); let n = +m[2] || 1, out;
+  do out = `${m[1]} ${++n}${m[3] || ''}`; while (files.some(f => f.name === out));
+  return out;
+}
+function addFile(o, x, y) {
+  const f = limit({ text: '', url: null, blob: null, ...o, id: nextId++, name: freeName(o.name), x, y });
+  files.push(f); return f;
+}
+function draw() {
+  for (const el of all('.file')) if (!files.some(f => f.id === +el.dataset.id)) el.remove();
+  for (const f of files) {
+    let el = $(`.file[data-id="${f.id}"]`);
+    if (!el) {
+      el = document.createElement('button'); el.className = 'file'; el.dataset.id = f.id;
+      const page = document.createElement('span'), label = document.createElement('b'); page.className = 'page'; el.append(page, label);
+      wire(el, f.id); stage.append(el);
+    }
+    const page = el.firstChild;
+    page.textContent = f.url ? '' : extOf(f.name) || 'FILE';
+    page.style.backgroundImage = f.url ? `url("${f.url}")` : '';
+    page.classList.toggle('pic', !!f.url);
+    if (!el.querySelector('input')) el.lastChild.textContent = f.name;
+    el.style.transform = `translate(${f.x}px,${f.y}px)`;
+    el.setAttribute('aria-pressed', picked.has(f.id));
+    el.classList.toggle('cut', !!clip && clip.cut && clip.ids.includes(f.id));
+  }
+}
+const byId = id => files.find(f => f.id === id), chosen = () => files.filter(f => picked.has(f.id));
+const pick = ids => { picked = new Set(ids); draw(); };
+const names = list => list.length === 1 ? list[0].name : `${list.length} ไฟล์`;
+
+function copyFiles(cut) {
+  const list = chosen(); if (!list.length) return false;
+  clip = { cut, ids: list.map(f => f.id), items: list.map(f => ({ ...f })), text: list.map(f => f.text || f.name).join('\n') };
+  CatCursor.play(cut ? 'cut' : 'copy'); note(`${cut ? 'ตัด' : 'ก๊อปปี้'} ${names(list)} แล้ว กด Ctrl+V เพื่อวาง`); draw(); return true;
+}
+function pasteFiles(pos = at) {
+  if (!clip) return;
+  snap();
+  const base = clip.items[0], out = [];
+  if (clip.cut) files = files.filter(f => !clip.ids.includes(f.id));
+  for (const o of clip.items) out.push(addFile(o, pos.x - FW / 2 + o.x - base.x, pos.y - FH / 2 + o.y - base.y));
+  if (clip.cut) clip = null; else at = { x: pos.x + 26, y: pos.y + 26 };
+  pick(out.map(f => f.id)); CatCursor.play('paste'); note(`วาง ${names(out)} แล้ว`, true);
+}
+function duplicate() {
+  const list = chosen(); if (!list.length) return;
+  snap(); const out = list.map(f => addFile(f, f.x + 28, f.y + 28));
+  pick(out.map(f => f.id)); CatCursor.play('copy'); note(`ทำสำเนา ${names(out)} แล้ว`, true);
+}
+function removeFiles() {
+  const list = chosen(); if (!list.length) return;
+  snap(); files = files.filter(f => !picked.has(f.id)); pick([]); CatCursor.play('both'); note(`ลบ ${names(list)} แล้ว`, true);
+}
+function undoLast() { if (!undo.length) return; files = undo.pop(); clip = clip && clip.cut ? null : clip; pick([]); note('เลิกทำแล้ว', undo.length > 0); }
+function newFile(name = 'โน้ต.txt', text = '', pos = at) { snap(); const f = addFile({ name, text }, pos.x - FW / 2, pos.y - FH / 2); pick([f.id]); CatCursor.play('paste'); note(`สร้าง ${f.name} แล้ว`, true); return f; }
+function rename(id) {
+  const f = byId(id), el = $(`.file[data-id="${id}"]`), box = document.createElement('input'); if (!f || !el) return;
+  box.value = f.name; box.setAttribute('aria-label', 'ชื่อไฟล์ใหม่'); el.lastChild.replaceChildren(box); box.focus(); box.setSelectionRange(0, f.name.replace(/\.[^.]+$/, '').length);
+  let over = false;
+  const end = ok => { if (over) return; over = true; const v = box.value.trim(); box.remove(); if (ok && v && v !== f.name) { snap(); const g = byId(id); g.name = ''; g.name = freeName(v); note(`เปลี่ยนชื่อเป็น ${g.name} แล้ว`, true); } draw(); el.focus(); };
+  box.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); };
+  box.onkeyup = e => { if (e.key === ' ') e.preventDefault(); };
+  box.onpointerdown = e => e.stopPropagation(); box.onblur = () => end(true);
+}
+function openFile(id) {
+  const f = byId(id); if (!f) return;
+  $('#vname').textContent = f.name; viewer.dataset.id = id; viewer.hidden = false;
+  const img = $('#vimg'), txt = $('#vtext'); img.hidden = !f.url; txt.hidden = !!f.url;
+  if (f.url) img.src = f.url; else img.removeAttribute('src');
+  const plain = !f.blob || f.text; txt.readOnly = !plain;
+  txt.value = plain ? f.text : `ไฟล์ชนิดนี้แสดงเนื้อหาในหน้านี้ไม่ได้\nขนาด ${(f.blob.size / 1024).toFixed(1)} KB`;
+  (f.url ? $('#vclose') : txt).focus();
+}
+function closeViewer() { viewer.hidden = true; const el = $(`.file[data-id="${viewer.dataset.id}"]`); if (el) el.focus(); }
+$('#vtext').oninput = e => { const f = byId(+viewer.dataset.id); if (!f) return; f.text = e.target.value; f.blob = null;
+  for (const s of undo) for (const o of s) if (o.id === f.id) { o.text = f.text; o.blob = null; } }; // เลิกทำการย้าย ต้องไม่ลบข้อความที่เพิ่งพิมพ์
+$('#vclose').onclick = closeViewer;
+function download(f) {
+  const url = URL.createObjectURL(f.blob || new Blob([f.text], { type: 'text/plain' })), a = document.createElement('a');
+  a.href = url; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); CatCursor.play('paste');
+}
+// ไฟล์จริงจากเครื่อง อ่านในเบราว์เซอร์นี้เท่านั้น ไม่ได้ส่งไปไหน
+async function takeReal(list, pos) {
+  const got = [...list].slice(0, 20); if (!got.length) return;
+  const read = await Promise.all(got.map(async b => ({ name: b.name || 'รูปที่วาง.png', blob: b,
+    url: /^image\/(png|jpeg|gif|webp|avif|bmp)$/.test(b.type) ? URL.createObjectURL(b) : null,
+    text: (/^text\//.test(b.type) || /\.(txt|md|csv|json|js|css|html|log)$/i.test(b.name)) && b.size < 500000 ? await b.text() : '' })));
+  snap(); const out = read.map((o, i) => addFile(o, pos.x - FW / 2 + i * 26, pos.y - FH / 2 + i * 26));
+  pick(out.map(f => f.id)); CatCursor.play('catch'); note(`รับ ${names(out)} แล้ว`, true);
+}
+
+/* ลาก */
+const local = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const overBin = p => { const r = bin.getBoundingClientRect(), s = stage.getBoundingClientRect(); return p.x > r.left - s.left - 12 && p.y > r.top - s.top - 12 && p.x < r.right - s.left + 12 && p.y < r.bottom - s.top + 12; };
+let haul = null;
+function wire(el, id) {
+  el.onpointerdown = e => {
+    if (e.target.tagName === 'INPUT') return;
+    hideMenu();
+    if (e.button === 2) { if (!picked.has(id)) pick([id]); return; }
+    if (e.button) return;
+    if (e.ctrlKey || e.metaKey) { picked.has(id) ? picked.delete(id) : picked.add(id); draw(); } else if (!picked.has(id)) pick([id]);
+    if (!picked.has(id)) return;
+    const p = local(e); el.setPointerCapture(e.pointerId);
+    haul = { p, moved: false, from: chosen().map(f => ({ id: f.id, x: f.x, y: f.y })), solo: !(e.ctrlKey || e.metaKey) && id };
+  };
+  el.onpointermove = e => {
+    if (!haul) return;
+    const p = local(e), dx = p.x - haul.p.x, dy = p.y - haul.p.y;
+    if (!haul.moved && Math.hypot(dx, dy) < 6) return;
+    if (!haul.moved) { haul.moved = true; snap(); CatCursor.carry(haul.from.length); stage.classList.add('hauling'); }
+    for (const o of haul.from) { const f = byId(o.id); if (f) { f.x = o.x + dx; f.y = o.y + dy; limit(f); } }
+    bin.classList.toggle('open', overBin(p)); stage.classList.toggle('dup', e.ctrlKey || e.altKey);
+    note(overBin(p) ? 'ปล่อยเพื่อลบ' : e.ctrlKey || e.altKey ? 'ปล่อยเพื่อวางสำเนา' : 'กด Ctrl ค้างตอนปล่อยเพื่อทำสำเนา'); draw();
+  };
+  const stop = (e, drop) => {
+    if (!haul) return;
+    const h = haul; haul = null;
+    CatCursor.carry(0); bin.classList.remove('open'); stage.classList.remove('hauling', 'dup');
+    if (!h.moved) { if (drop && h.solo) pick([h.solo]); return; }
+    const back = () => { for (const o of h.from) Object.assign(byId(o.id) || {}, { x: o.x, y: o.y }); };
+    if (!drop) { back(); undo.pop(); note(''); draw(); return; }
+    if (overBin(local(e))) { back(); undo.pop(); removeFiles(); return; }
+    if (e.ctrlKey || e.altKey) {
+      const to = h.from.map(o => ({ ...byId(o.id) })); back();
+      const out = to.map(o => addFile(o, o.x, o.y)); pick(out.map(f => f.id)); CatCursor.play('copy'); note(`ทำสำเนา ${names(out)} แล้ว`, true); return;
+    }
+    CatCursor.play('paste'); note(`ย้าย ${names(chosen())} แล้ว`, true); draw();
+  };
+  el.onpointerup = e => stop(e, true); el.onpointercancel = e => stop(e, false);
+  el.cancelHaul = () => stop(null, false);
+  el.ondblclick = e => { if (e.target.tagName !== 'INPUT') openFile(id); };
+  el.onfocus = () => { if (!haul && !picked.has(id) && el.matches(':focus-visible')) pick([id]); };
+  el.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); if (!picked.has(id)) pick([id]); showMenu(e, id); };
+}
+stage.addEventListener('pointerdown', e => { at = local(e); if (e.target === stage) { hideMenu(); if (!e.button) { pick([]); document.activeElement.blur(); } } });
+stage.addEventListener('pointermove', e => { at = local(e); });
+stage.oncontextmenu = e => { e.preventDefault(); if (e.target === stage) { pick([]); showMenu(e, null); } };
+
+/* เมนูคลิกขวา */
+const hideMenu = () => { menu.hidden = true; };
+function showMenu(e, id) {
+  let p = local(e); const r = id && $(`.file[data-id="${id}"]`).getBoundingClientRect(), s = stage.getBoundingClientRect();
+  if (!e.clientX && !e.clientY && r) p = { x: r.left - s.left + 50, y: r.top - s.top + 50 };
+  const many = picked.size > 1, item = (t, key, fn, off) => { const b = document.createElement('button'), k = document.createElement('span'); b.append(t, k); k.textContent = key; b.disabled = !!off; b.onclick = () => { hideMenu(); fn(); }; return b; };
+  const real = cut => { if (!(document.execCommand && document.execCommand(cut ? 'cut' : 'copy') && clip)) copyFiles(cut); };
+  menu.replaceChildren(...(id ? [
+    item('เปิด', 'Enter', () => openFile(id), many), item('ก๊อปปี้', 'Ctrl+C', () => { clip = null; real(false); }), item('ตัด', 'Ctrl+X', () => { clip = null; real(true); }),
+    item('ทำสำเนา', 'Ctrl+D', duplicate), item('เปลี่ยนชื่อ', 'F2', () => rename(id), many), item('ดาวน์โหลด', '', () => chosen().forEach(download)), item('ลบ', 'Delete', removeFiles)
+  ] : [item('วาง', 'Ctrl+V', () => pasteFiles(p), !clip), item('ไฟล์ใหม่', '', () => rename(newFile('โน้ต.txt', '', p).id)), item('เลิกทำ', 'Ctrl+Z', undoLast, !undo.length)]));
+  menu.hidden = false;
+  menu.style.left = Math.max(4, Math.min(p.x + 10, stage.clientWidth - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(4, Math.min(p.y, stage.clientHeight - menu.offsetHeight - 6)) + 'px';
+  menu.querySelector('button:not(:disabled)').focus({ preventScroll: true });
+}
+menu.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); };
+menu.onkeydown = e => {
+  const b = [...menu.querySelectorAll('button:not(:disabled)')], i = b.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); b[(i + (e.key === 'ArrowDown' ? 1 : b.length - 1)) % b.length].focus(); }
+};
+document.addEventListener('pointerdown', e => { if (!menu.contains(e.target)) hideMenu(); }, true);
+
+/* คีย์บอร์ดและคลิปบอร์ดของเครื่อง */
+const typing = () => /^(TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.matches('input:not([type=range],[type=color])');
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (haul) { const el = $('.file[aria-pressed=true]'); if (el) el.cancelHaul(); } else if (!menu.hidden) hideMenu(); else if (!viewer.hidden) closeViewer(); else pick([]); return; }
+  if (typing() || !menu.hidden || !viewer.hidden) return;
+  const mod = e.ctrlKey || e.metaKey, k = e.code, one = chosen()[0], onFile = document.activeElement.classList.contains('file') || document.activeElement === document.body;
+  if (mod && k === 'KeyZ') { e.preventDefault(); undoLast(); }
+  else if (mod && k === 'KeyD' && one) { e.preventDefault(); duplicate(); }
+  else if (mod && k === 'KeyA' && onFile) { e.preventDefault(); pick(files.map(f => f.id)); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && one && onFile) { e.preventDefault(); removeFiles(); }
+  else if (e.key === 'F2' && one) { e.preventDefault(); rename(one.id); }
+  else if (e.key === 'Enter' && one && onFile) { e.preventDefault(); openFile(one.id); }
+});
+for (const type of ['copy', 'cut']) document.addEventListener(type, e => {
+  if (typing() || !copyFiles(type === 'cut')) return;
+  e.preventDefault(); e.clipboardData.setData('text/plain', clip.text);
+});
+document.addEventListener('paste', e => {
+  if (typing()) return;
+  const d = e.clipboardData, text = d.getData('text/plain'); e.preventDefault();
+  if (d.files.length) takeReal(d.files, at);
+  else if (clip && (!text || text.replace(/\r/g, '') === clip.text)) pasteFiles();
+  else if (text) newFile('ข้อความที่วาง.txt', text);
+  else if (clip) pasteFiles();
+});
+
+/* ลากไฟล์จริงจากเครื่องมาวาง */
+const isReal = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+document.addEventListener('dragover', e => { if (isReal(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; stage.classList.add('incoming'); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) stage.classList.remove('incoming'); });
+document.addEventListener('drop', e => { if (isReal(e)) { e.preventDefault(); stage.classList.remove('incoming'); takeReal(e.dataTransfer.files, local(e)); } });
+
+$('#undo').onclick = undoLast;
+addEventListener('resize', () => { files.forEach(limit); draw(); });
+addFile({ name: 'จดหมาย.txt', text: 'สวัสดี! ลองลากฉันไปมา หรือกด Ctrl+C แล้ว Ctrl+V ดูสิ' }, stage.clientWidth - FW - 24, 22);
+addFile({ name: 'ลิสต์ขนม.txt', text: 'ปลาแห้ง\nแครอท\nเมล็ดทานตะวัน' }, stage.clientWidth - FW - (stage.clientHeight < 400 ? 124 : 24), stage.clientHeight < 400 ? 22 : 140);
+draw();
+
+let x = stage.clientWidth * (stage.clientHeight < 400 ? .12 : .7), y = stage.clientHeight * (stage.clientHeight < 400 ? .3 : .65), vx = 0, vy = 0, rot = 0, grab = null, last = performance.now();
+yarn.onpointerdown = e => { if (e.button) return; yarn.setPointerCapture(e.pointerId); grab = { dx: e.clientX - x, dy: e.clientY - y, t: performance.now() }; vx = vy = 0; };
+yarn.onpointermove = e => {
+  if (!grab) return;
+  const now = performance.now(), dt = Math.max(8, now - grab.t) / 1000, nx = e.clientX - grab.dx, ny = e.clientY - grab.dy;
+  vx = vx * .5 + (nx - x) / dt * .5; vy = vy * .5 + (ny - y) / dt * .5;
+  rot += (nx - x) * 1.8; x = nx; y = ny; grab.t = now;
+};
+yarn.onpointerup = yarn.onpointercancel = () => { if (grab && performance.now() - grab.t > 90) vx = vy = 0; grab = null; };
+(function roll(now) {
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)), w = stage.clientWidth - 64, h = stage.clientHeight - 64; last = now;
+  if (!grab) {
+    x += vx * dt; y += vy * dt; rot += vx * dt * 1.8;
+    const f = Math.exp(-1.6 * dt); vx *= f; vy *= f;
+    if (x < 0 || x > w) vx *= -.7;
+    if (y < 0 || y > h) vy *= -.7;
+  }
+  x = Math.max(0, Math.min(w, x)); y = Math.max(0, Math.min(h, y));
+  yarn.style.transform = `translate(${x}px,${y}px)`; ball.style.transform = `rotate(${rot}deg)`;
+  requestAnimationFrame(roll);
+})(last);
+</script>
+</body>
+</html>
